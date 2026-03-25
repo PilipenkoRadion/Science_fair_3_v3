@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathMind v3.5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .main-container {
+            background: white;
+            border-radius: 30px;
+            padding: 32px 38px;
+            max-width: 720px;
+            width: 100%;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            margin: 16px auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .title {
+            font-size: 3em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 1.05em;
+            color: #666;
+        }
+
+        .status-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 22px;
+            background: #f5f7ff;
+            padding: 16px 20px;
+            border-radius: 14px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-label {
+            font-size: .85em;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .status-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .camera-indicator {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #2ecc71;
+            animation: pulse 1s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        /* ── MENU ── */
+        #menuScreen {
+            display: block;
+        }
+
+        #menuScreen.hidden {
+            display: none;
+        }
+
+        .menu-content {
+            text-align: center;
+        }
+
+        .instruction-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, .1), rgba(118, 75, 162, .1));
+            border: 2px dashed #667eea;
+            border-radius: 14px;
+            padding: 16px 22px;
+            margin-bottom: 22px;
+            font-size: 1.05em;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .gesture-hint {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 11px;
+            margin: 18px 0;
+        }
+
+        .gesture-card {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 14px 8px;
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .gesture-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .1);
+        }
+
+        .gesture-card.easy {
+            border-color: #2ecc71;
+        }
+
+        .gesture-card.medium {
+            border-color: #f39c12;
+        }
+
+        .gesture-card.hard {
+            border-color: #e74c3c;
+        }
+
+        .gesture-card.replay {
+            border-color: #3498db;
+        }
+
+        .gesture-card.exit {
+            border-color: #9b59b6;
+        }
+
+        .gesture-icon {
+            margin-bottom: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 44px;
+        }
+
+        .icon-one {
+            width: 34px;
+            height: 34px;
+            border: 3px solid #2ecc71;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2ecc71;
+            font-size: 17px;
+        }
+
+        .icon-two {
+            display: flex;
+            gap: 4px;
+        }
+
+        .icon-two::before,
+        .icon-two::after {
+            content: '';
+            width: 10px;
+            height: 26px;
+            background: #f39c12;
+            border-radius: 6px;
+        }
+
+        .icon-three {
+            display: flex;
+            gap: 3px;
+        }
+
+        .icon-three span {
+            width: 9px;
+            height: 23px;
+            background: #e74c3c;
+            border-radius: 5px;
+        }
+
+        .icon-restart {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #3498db;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .icon-restart::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #3498db;
+            border-top-color: transparent;
+            border-left-color: transparent;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .icon-exit {
+            width: 30px;
+            height: 30px;
+            position: relative;
+        }
+
+        .icon-exit::before {
+            content: '';
+            position: absolute;
+            width: 7px;
+            height: 17px;
+            background: #9b59b6;
+            border-radius: 4px;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .icon-exit::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 10px;
+            background: #9b59b6;
+            border-radius: 2px;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .gesture-title {
+            font-size: .85em;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .gesture-easy {
+            color: #2ecc71;
+        }
+
+        .gesture-medium {
+            color: #f39c12;
+        }
+
+        .gesture-hard {
+            color: #e74c3c;
+        }
+
+        .gesture-replay {
+            color: #3498db;
+        }
+
+        .gesture-exit {
+            color: #9b59b6;
+        }
+
+        .gesture-description {
+            font-size: .68em;
+            color: #666;
+        }
+
+        /* Schwer submenu */
+        .schwer-menu {
+            display: none;
+            text-align: center;
+        }
+
+        .schwer-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: .9em;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 20px;
+            transition: background .2s;
+            margin-bottom: 10px;
+        }
+
+        .schwer-back:hover {
+            background: #f0f4ff;
+        }
+
+        .schwer-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .schwer-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+        }
+
+        .schwer-card {
+            border-radius: 16px;
+            padding: 20px 12px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform .2s, box-shadow .2s;
+            position: relative;
+        }
+
+        .schwer-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .12);
+        }
+
+        /* Gesture badge on schwer cards */
+        .schwer-card .gesture-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border: 2px solid currentColor;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: .75em;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+        }
+
+        .schwer-a {
+            background: linear-gradient(135deg, #e8f8f5, #d5f5e3);
+            border-color: #2ecc71;
+        }
+
+        .schwer-a .gesture-badge {
+            color: #2ecc71;
+            border-color: #2ecc71;
+        }
+
+        .schwer-b {
+            background: linear-gradient(135deg, #fef9e7, #fdebd0);
+            border-color: #f39c12;
+        }
+
+        .schwer-b .gesture-badge {
+            color: #f39c12;
+            border-color: #f39c12;
+        }
+
+        .schwer-c {
+            background: linear-gradient(135deg, #fdf2f8, #f5d0ee);
+            border-color: #9b59b6;
+        }
+
+        .schwer-c .gesture-badge {
+            color: #9b59b6;
+            border-color: #9b59b6;
+        }
+
+        .schwer-age {
+            font-size: .75em;
+            color: #555;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .schwer-name {
+            font-size: 1.25em;
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #222;
+        }
+
+        .schwer-desc {
+            font-size: .74em;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* ── FLASH GAME ── */
+        #flashScreen {
+            display: none;
+        }
+
+        #flashScreen.active {
+            display: block;
+        }
+
+        /* ── SCHWER GAME ── */
+        #schwerScreen {
+            display: none;
+        }
+
+        #schwerScreen.active {
+            display: block;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding: 11px 16px;
+            background: #f0f4ff;
+            border-radius: 12px;
+        }
+
+        .level-badge {
+            font-size: .95em;
+            font-weight: bold;
+            padding: 6px 15px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .progress-text {
+            font-size: 1.05em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .numbers-container {
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 18px 0;
+        }
+
+        .numbers-display {
+            font-size: 7em;
+            font-weight: bold;
+            color: white;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 22px 32px;
+            border-radius: 18px;
+            animation: fadeIn .2s ease-in;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, .3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(.8)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        .task-box {
+            background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+            border: 2px solid #c5cfff;
+            border-radius: 18px;
+            padding: 28px 24px;
+            text-align: center;
+            margin: 18px 0;
+            min-height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .task-question {
+            font-size: 1.75em;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .task-question.word {
+            font-size: 1.25em;
+        }
+
+        .score-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            justify-content: center;
+        }
+
+        .score-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            transition: background .3s;
+        }
+
+        .score-dot.correct {
+            background: #2ecc71;
+        }
+
+        .score-dot.wrong {
+            background: #e74c3c;
+        }
+
+        .answer-input-section {
+            display: none;
+            margin: 16px 0;
+        }
+
+        .answer-input-section.show {
+            display: block;
+        }
+
+        .answer-prompt {
+            font-size: 1.1em;
+            color: #333;
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sum-input {
+            flex: 1;
+            padding: 13px;
+            font-size: 1.45em;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .sum-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 18px rgba(102, 126, 234, .4);
+        }
+
+        .check-btn {
+            padding: 13px 26px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.25em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .2);
+        }
+
+        .weiter-btn {
+            padding: 13px 36px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: .04em;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, .35);
+        }
+
+        .weiter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(102, 126, 234, .45);
+        }
+
+        .weiter-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            display: none;
+            margin: 14px 0;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-message {
+            font-size: 2em;
+            font-weight: bold;
+            padding: 14px 18px;
+            border-radius: 13px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .result-message.correct {
+            color: #2ecc71;
+            background: rgba(46, 204, 113, .1);
+            border: 2px solid #2ecc71;
+        }
+
+        .result-message.wrong {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, .1);
+            border: 2px solid #e74c3c;
+        }
+
+        .answers-box {
+            display: flex;
+            gap: 11px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .answer-chip {
+            padding: 9px 20px;
+            border-radius: 50px;
+            font-size: 1.05em;
+            font-weight: bold;
+        }
+
+        .answer-chip.yours {
+            background: rgba(231, 76, 60, .1);
+            border: 2px solid #e74c3c;
+            color: #c0392b;
+        }
+
+        .answer-chip.correct {
+            background: rgba(46, 204, 113, .12);
+            border: 2px solid #2ecc71;
+            color: #1a9955;
+        }
+
+        .accuracy-wrap {
+            background: #f5f7ff;
+            border-radius: 14px;
+            padding: 14px 18px;
+        }
+
+        .accuracy-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .accuracy-title {
+            font-size: .88em;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .accuracy-number {
+            font-size: 1.45em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .accuracy-number .slash {
+            font-size: .72em;
+            color: #aaa;
+            font-weight: 400;
+        }
+
+        .bar-bg {
+            background: #e0e4f0;
+            border-radius: 20px;
+            height: 18px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            width: 0%;
+            transition: width 1s cubic-bezier(.4, 0, .2, 1);
+            background: linear-gradient(90deg, #e74c3c 0%, #f39c12 50%, #2ecc71 100%);
+        }
+
+        .final-summary {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+            border-radius: 18px;
+            margin: 14px 0;
+        }
+
+        .final-score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .final-label {
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .final-stars {
+            font-size: 2.2em;
+            margin: 10px 0;
+        }
+
+        /* countdown */
+        .countdown-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s;
+        }
+
+        .countdown-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .countdown-number {
+            font-size: 10em;
+            font-weight: bold;
+            color: white;
+            line-height: 1;
+            text-shadow: 0 8px 40px rgba(0, 0, 0, .25);
+            animation: popIn .35s cubic-bezier(.17, .67, .35, 1.4);
+        }
+
+        .countdown-ready {
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            letter-spacing: .12em;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, .2);
+            animation: popIn .35s cubic-bezier(.17, .67, .35, 1.4);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(.4);
+                opacity: 0
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        /* Finger counter */
+        .gesture-counter {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            background: white;
+            padding: 10px 16px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .12);
+            font-weight: bold;
+            font-size: .95em;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .finger-display {
+            font-size: 1.7em;
+        }
+
+        @media(max-width:560px) {
+            .gesture-hint {
+                grid-template-columns: repeat(3, 1fr)
+            }
+
+            .schwer-cards {
+                grid-template-columns: 1fr
+            }
+
+            .title {
+                font-size: 2.2em
+            }
+
+            .numbers-display {
+                font-size: 5em
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Countdown overlay -->
+    <div class="countdown-overlay" id="countdownOverlay">
+        <div id="countdownContent"></div>
+    </div>
+
+    <!-- Finger counter -->
+    <div class="gesture-counter">
+        <span class="finger-display" id="fingerEmoji"></span>
+        <span id="fingerCount">0</span> Finger
+    </div>
+
+    <div class="main-container">
+        <div class="header">
+            <div class="title">MathMind</div>
+            <div class="subtitle">Flash Anzan &amp; Aufgaben v3.5</div>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="camera-indicator"></div>
+                <div>
+                    <div class="status-label">Kamera</div>
+                    <div class="status-value" id="cameraStatus">Bereit</div>
+                </div>
+            </div>
+            <div class="status-item">
+                <span style="font-size:1.5em">🖐</span>
+                <div>
+                    <div class="status-label">Gesten</div>
+                    <div class="status-value">Aktiv</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU -->
+        <div id="menuScreen">
+            <div class="menu-content">
+                <div class="instruction-box">
+                    Zeige Finger vor die Kamera · Halte ~0,5 Sek
+                </div>
+
+                <!-- Hauptmenü -->
+                <div class="gesture-hint" id="mainMenu">
+                    <div class="gesture-card easy" onclick="startFlashGame(1)">
+                        <div class="gesture-icon">
+                            <div class="icon-one">1</div>
+                        </div>
+                        <div class="gesture-title gesture-easy">LEICHT</div>
+                        <div class="gesture-description">Flash · 5 Zahlen</div>
+                    </div>
+                    <div class="gesture-card medium" onclick="startFlashGame(2)">
+                        <div class="gesture-icon">
+                            <div class="icon-two"></div>
+                        </div>
+                        <div class="gesture-title gesture-medium">MITTEL</div>
+                        <div class="gesture-description">Flash · 8 Zahlen</div>
+                    </div>
+                    <div class="gesture-card hard" onclick="openSchwerMenu()">
+                        <div class="gesture-icon">
+                            <div class="icon-three"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="gesture-title gesture-hard">SCHWER</div>
+                        <div class="gesture-description">Aufgaben A/B/C</div>
+                    </div>
+                    <div class="gesture-card replay">
+                        <div class="gesture-icon">
+                            <div class="icon-restart"></div>
+                        </div>
+                        <div class="gesture-title gesture-replay">NEUSTART</div>
+                        <div class="gesture-description">4 Finger</div>
+                    </div>
+                    <div class="gesture-card exit">
+                        <div class="gesture-icon">
+                            <div class="icon-exit"></div>
+                        </div>
+                        <div class="gesture-title gesture-exit">BEENDEN</div>
+                        <div class="gesture-description">5 Finger</div>
+                    </div>
+                </div>
+
+                <!-- Schwer Untermenü -->
+                <div class="schwer-menu" id="schwerMenu">
+                    <div class="schwer-back" onclick="closeSchwerMenu()">← Zurück</div>
+                    <div class="schwer-title">SCHWER — Stufe wählen</div>
+                    <div class="schwer-cards">
+                        <div class="schwer-card schwer-a" onclick="startSchwerGame('A')">
+                            <div class="gesture-badge">☝️ 1 Finger</div>
+                            <div class="schwer-age">🌱 Alle Klassen</div>
+                            <div class="schwer-name">Schwer A</div>
+                            <div class="schwer-desc">Kette: + − (3-6 ops)<br>5 Aufgaben</div>
+                        </div>
+                        <div class="schwer-card schwer-b" onclick="startSchwerGame('B')">
+                            <div class="gesture-badge">✌️ 2 Finger</div>
+                            <div class="schwer-age">📚 Mittelstufe</div>
+                            <div class="schwer-name">Schwer B</div>
+                            <div class="schwer-desc">Gemischt: + − × ÷<br>5 Aufgaben</div>
+                        </div>
+                        <div class="schwer-card schwer-c" onclick="startSchwerGame('C')">
+                            <div class="gesture-badge">🤟 3 Finger</div>
+                            <div class="schwer-age">🎓 Oberstufe</div>
+                            <div class="schwer-name">Schwer C</div>
+                            <div class="schwer-desc">Folgen & Textaufgaben<br>5 Aufgaben</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLASH GAME -->
+        <div id="flashScreen">
+            <div class="game-header">
+                <div class="level-badge" id="flashBadge">LEICHT</div>
+                <div class="progress-text"><span id="flashCounter">1</span> / <span id="flashTotal">5</span></div>
+            </div>
+            <div class="numbers-container">
+                <div class="numbers-display" id="numbersDisplay">0</div>
+            </div>
+            <div class="answer-input-section" id="flashAnswerSection">
+                <div class="answer-prompt">Was ist die Summe aller Zahlen?</div>
+                <div class="input-group">
+                    <input type="number" id="flashInput" class="sum-input" placeholder="Antwort" autocomplete="off">
+                    <button class="check-btn" onclick="checkFlash()">✓</button>
+                </div>
+            </div>
+            <div class="result-section" id="flashResult">
+                <div class="result-message" id="flashResultMsg"></div>
+                <div class="answers-box" id="flashAnswersBox"></div>
+                <div class="accuracy-wrap" id="flashAccuracy" style="display:none">
+                    <div class="accuracy-top">
+                        <span class="accuracy-title">Du warst nah dran:</span>
+                        <span class="accuracy-number" id="flashAccNum">0 <span class="slash">/ 100 %</span></span>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill" id="flashBar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHWER GAME -->
+        <div id="schwerScreen">
+            <div class="game-header">
+                <div class="level-badge" id="schwerBadge">SCHWER A</div>
+                <div class="progress-text"><span id="schwerCounter">1</span> / <span id="schwerTotal">12</span></div>
+            </div>
+
+            <div class="score-bar" id="scoreDots"></div>
+
+            <div class="task-box" id="taskBox">
+                <div class="task-question" id="taskQuestion">–</div>
+            </div>
+
+            <div class="answer-input-section show" id="schwerAnswerSection">
+                <div class="input-group">
+                    <input type="number" id="schwerInput" class="sum-input" placeholder="Antwort" autocomplete="off">
+                    <button class="check-btn" onclick="checkSchwer()">✓</button>
+                </div>
+            </div>
+
+            <div class="result-section" id="schwerResult">
+                <div class="result-message" id="schwerResultMsg"></div>
+                <div class="answers-box" id="schwerAnswersBox"></div>
+                <div style="text-align:center; margin-top:14px;">
+                    <button class="weiter-btn" id="weiterBtn" onclick="goNextTask()">Weiter →</button>
+                </div>
+            </div>
+
+            <div class="final-summary" id="finalSummary" style="display:none">
+                <div class="final-stars" id="finalStars"></div>
+                <div class="final-score" id="finalScore"></div>
+                <div class="final-label" id="finalLabel"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:5000";
+
+        let gameState = {
+            mode: "none",
+            active: false,
+            flashNumbers: [], flashSum: 0, flashLevel: 0, flashSpeed: 0, flashIndex: 0,
+            schwerSub: "", schwerTotal: 0, schwerIndex: 0,
+            schwerScores: [], currentTask: null,
+        };
+        let actionLocked = false;
+
+        // ── helpers ───────────────────────────────────────────────────────────
+        function updateFingerDisplay(n) {
+            document.getElementById("fingerCount").textContent = n;
+            const e = ["✊", "☝️", "✌️", "🤟", "🖖", "✋"];
+            document.getElementById("fingerEmoji").textContent = n < e.length ? e[n] : "✋";
+        }
+
+        function showMenu() {
+            document.getElementById("menuScreen").classList.remove("hidden");
+            document.getElementById("flashScreen").style.display = "none";
+            document.getElementById("schwerScreen").style.display = "none";
+            closeSchwerMenu();
+            gameState.active = false; gameState.mode = "none";
+        }
+
+        function openSchwerMenu() {
+            document.getElementById("mainMenu").style.display = "none";
+            document.getElementById("schwerMenu").style.display = "block";
+        }
+        function closeSchwerMenu() {
+            document.getElementById("schwerMenu").style.display = "none";
+            document.getElementById("mainMenu").style.display = "grid";
+        }
+
+        async function runCountdown() {
+            const overlay = document.getElementById("countdownOverlay");
+            const content = document.getElementById("countdownContent");
+            overlay.classList.add("show");
+            for (const step of ["3", "2", "1", "Bereit?"]) {
+                content.innerHTML = step === "Bereit?"
+                    ? `<div class="countdown-ready">${step}</div>`
+                    : `<div class="countdown-number">${step}</div>`;
+                await new Promise(r => setTimeout(r, step === "Bereit?" ? 900 : 750));
+            }
+            overlay.classList.remove("show");
+            await new Promise(r => setTimeout(r, 200));
+        }
+
+        // ── FLASH mode ────────────────────────────────────────────────────────
+        async function startFlashGame(level) {
+            const res = await fetch(`${API}/api/start/${level}`);
+            const data = await res.json();
+            if (data.error) return;
+
+            gameState.mode = "flash"; gameState.active = false;
+            gameState.flashNumbers = data.numbers;
+            gameState.flashSum = data.numbers.reduce((a, b) => a + b, 0);
+            gameState.flashLevel = level; gameState.flashSpeed = data.speed; gameState.flashIndex = 0;
+
+            document.getElementById("flashBadge").textContent = `STUFE – ${data.label}`;
+            document.getElementById("flashTotal").textContent = data.numbers.length;
+            document.getElementById("numbersDisplay").style.display = "flex";
+            document.getElementById("flashAnswerSection").classList.remove("show");
+            document.getElementById("flashResult").classList.remove("show");
+            document.getElementById("flashAccuracy").style.display = "none";
+            document.getElementById("flashInput").value = "";
+
+            document.getElementById("menuScreen").classList.add("hidden");
+            document.getElementById("flashScreen").style.display = "block";
+            document.getElementById("schwerScreen").style.display = "none";
+
+            await runCountdown();
+            gameState.active = true;
+            showFlashNumber();
+        }
+
+        function showFlashNumber() {
+            if (!gameState.active || gameState.mode !== "flash") return;
+            if (gameState.flashIndex < gameState.flashNumbers.length) {
+                document.getElementById("numbersDisplay").textContent = gameState.flashNumbers[gameState.flashIndex];
+                document.getElementById("flashCounter").textContent = gameState.flashIndex + 1;
+                gameState.flashIndex++;
+                setTimeout(showFlashNumber, gameState.flashSpeed * 1000);
+            } else {
+                document.getElementById("numbersDisplay").style.display = "none";
+                document.getElementById("flashAnswerSection").classList.add("show");
+                document.getElementById("flashInput").focus();
+            }
+        }
+
+        async function checkFlash() {
+            const val = parseInt(document.getElementById("flashInput").value);
+            if (isNaN(val)) { alert("Bitte eine Zahl eingeben!"); return; }
+            const res = await fetch(`${API}/api/check/${val}`);
+            const data = await res.json();
+            gameState.active = false;
+
+            document.getElementById("flashAnswerSection").classList.remove("show");
+            document.getElementById("flashResult").classList.add("show");
+
+            const msg = document.getElementById("flashResultMsg");
+            if (data.correct) {
+                msg.textContent = "RICHTIG! ✓"; msg.className = "result-message correct";
+                document.getElementById("flashAnswersBox").innerHTML =
+                    `<div class="answer-chip correct">✓ Deine Antwort: ${val}</div>`;
+                document.getElementById("flashAccuracy").style.display = "none";
+            } else {
+                msg.textContent = "FALSCH! ✗"; msg.className = "result-message wrong";
+                const diff = Math.abs(data.answer - val);
+                const pct = Math.max(0, 100 - diff / data.answer * 100).toFixed(1);
+                document.getElementById("flashAnswersBox").innerHTML =
+                    `<div class="answer-chip yours">✗ Deine Antwort: ${val}</div>` +
+                    `<div class="answer-chip correct">✓ Richtige Antwort: ${data.answer}</div>`;
+                document.getElementById("flashAccuracy").style.display = "block";
+                document.getElementById("flashAccNum").innerHTML = `${pct} % <span class="slash">/ 100 %</span>`;
+                document.getElementById("flashBar").style.width = "0%";
+                setTimeout(() => { document.getElementById("flashBar").style.width = pct + "%"; }, 80);
+            }
+            document.getElementById("flashResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        // ── SCHWER mode ───────────────────────────────────────────────────────
+        async function startSchwerGame(sub) {
+            closeSchwerMenu();
+            const res = await fetch(`${API}/api/schwer/start/${sub}`);
+            const data = await res.json();
+            if (data.error) return;
+
+            gameState.mode = `schwer${sub}`; gameState.active = false;
+            gameState.schwerSub = sub; gameState.schwerTotal = data.count;
+            gameState.schwerIndex = 0; gameState.schwerScores = [];
+            gameState.currentTask = data.task;
+
+            const labels = { A: "SCHWER A – Kette +−", B: "SCHWER B – Mix +−×÷", C: "SCHWER C – Logik" };
+            document.getElementById("schwerBadge").textContent = labels[sub];
+            document.getElementById("schwerTotal").textContent = data.count;
+            document.getElementById("schwerCounter").textContent = 1;
+            document.getElementById("finalSummary").style.display = "none";
+            document.getElementById("schwerResult").classList.remove("show");
+            document.getElementById("weiterBtn").style.display = "none";
+            document.getElementById("schwerAnswerSection").classList.add("show");
+            document.getElementById("schwerInput").value = "";
+
+            buildScoreDots(data.count);
+            renderTask(data.task);
+
+            document.getElementById("menuScreen").classList.add("hidden");
+            document.getElementById("flashScreen").style.display = "none";
+            document.getElementById("schwerScreen").style.display = "block";
+
+            await runCountdown();
+            gameState.active = true;
+            document.getElementById("schwerInput").focus();
+        }
+
+        function buildScoreDots(n) {
+            const bar = document.getElementById("scoreDots"); bar.innerHTML = "";
+            for (let i = 0; i < n; i++) {
+                const d = document.createElement("div");
+                d.className = "score-dot"; d.id = `dot-${i}`; bar.appendChild(d);
+            }
+        }
+
+        function renderTask(task) {
+            const q = document.getElementById("taskQuestion");
+            q.textContent = task.question;
+            q.className = "task-question" + (task.type === "word" ? " word" : "");
+        }
+
+        async function checkSchwer() {
+            const val = parseInt(document.getElementById("schwerInput").value);
+            if (isNaN(val)) { alert("Bitte eine Zahl eingeben!"); return; }
+
+            const res = await fetch(`${API}/api/schwer/check/${val}`);
+            const data = await res.json();
+            const correct = data.correct;
+            gameState.schwerScores.push(correct);
+
+            const dot = document.getElementById(`dot-${data.index}`);
+            if (dot) dot.classList.add(correct ? "correct" : "wrong");
+
+            const msg = document.getElementById("schwerResultMsg");
+            const box = document.getElementById("schwerAnswersBox");
+            document.getElementById("schwerResult").classList.add("show");
+            document.getElementById("schwerAnswerSection").classList.remove("show");
+
+            if (correct) {
+                msg.textContent = "✓ Richtig!"; msg.className = "result-message correct";
+                box.innerHTML = `<div class="answer-chip correct">✓ ${val}</div>`;
+            } else {
+                msg.textContent = "✗ Falsch!"; msg.className = "result-message wrong";
+                box.innerHTML =
+                    `<div class="answer-chip yours">✗ Deine: ${val}</div>` +
+                    `<div class="answer-chip correct">✓ Richtig: ${data.answer}</div>`;
+            }
+
+            document.getElementById("weiterBtn").style.display = "inline-block";
+        }
+
+        async function goNextTask() {
+            document.getElementById("weiterBtn").style.display = "none";
+            document.getElementById("schwerResult").classList.remove("show");
+
+            const next = await fetch(`${API}/api/schwer/next`).then(r => r.json());
+            if (next.done) {
+                showFinalSummary();
+            } else {
+                gameState.schwerIndex = next.index;
+                gameState.currentTask = next.task;
+                document.getElementById("schwerCounter").textContent = next.index + 1;
+                renderTask(next.task);
+                document.getElementById("schwerAnswerSection").classList.add("show");
+                document.getElementById("schwerInput").value = "";
+                document.getElementById("schwerInput").focus();
+            }
+        }
+
+        function showFinalSummary() {
+            gameState.active = false;
+            document.getElementById("schwerAnswerSection").classList.remove("show");
+            document.getElementById("taskBox").style.display = "none";
+            document.getElementById("scoreDots").style.display = "none";
+
+            const correct = gameState.schwerScores.filter(Boolean).length;
+            const total = gameState.schwerScores.length;
+            const pct = Math.round(correct / total * 100);
+
+            let stars = "⭐";
+            if (pct >= 90) stars = "⭐⭐⭐";
+            else if (pct >= 60) stars = "⭐⭐";
+
+            let label = "Weiter üben!";
+            if (pct >= 90) label = "Ausgezeichnet! 🎉";
+            else if (pct >= 60) label = "Gut gemacht! 👍";
+
+            document.getElementById("finalStars").textContent = stars;
+            document.getElementById("finalScore").textContent = `${correct} / ${total} richtig (${pct}%)`;
+            document.getElementById("finalLabel").textContent = label;
+            document.getElementById("finalSummary").style.display = "block";
+        }
+
+        async function exitToMenu() {
+            gameState.active = false;
+            try { await fetch(`${API}/api/exit`); } catch (e) { }
+            showMenu();
+            document.getElementById("taskBox").style.display = "flex";
+            document.getElementById("scoreDots").style.display = "flex";
+        }
+
+        async function restartCurrentGame() {
+            gameState.active = false;
+            try {
+                const rd = await fetch(`${API}/api/restart`).then(r => r.json());
+                if (rd.mode === "schwer" || rd.sub) {
+                    gameState.schwerIndex = 0; gameState.schwerScores = [];
+                    gameState.currentTask = rd.task;
+                    document.getElementById("schwerCounter").textContent = 1;
+                    document.getElementById("finalSummary").style.display = "none";
+                    document.getElementById("taskBox").style.display = "flex";
+                    document.getElementById("scoreDots").style.display = "flex";
+                    document.getElementById("schwerResult").classList.remove("show");
+                    document.getElementById("weiterBtn").style.display = "none";
+                    document.getElementById("schwerAnswerSection").classList.add("show");
+                    document.getElementById("schwerInput").value = "";
+                    buildScoreDots(rd.count); renderTask(rd.task);
+                    await runCountdown();
+                    gameState.active = true;
+                    document.getElementById("schwerInput").focus();
+                } else if (rd.numbers) {
+                    gameState.flashNumbers = rd.numbers;
+                    gameState.flashSum = rd.numbers.reduce((a, b) => a + b, 0);
+                    gameState.flashSpeed = rd.speed; gameState.flashIndex = 0;
+                    document.getElementById("numbersDisplay").style.display = "flex";
+                    document.getElementById("flashAnswerSection").classList.remove("show");
+                    document.getElementById("flashResult").classList.remove("show");
+                    document.getElementById("flashInput").value = "";
+                    document.getElementById("flashBadge").textContent = `STUFE – ${rd.label}`;
+                    document.getElementById("flashTotal").textContent = rd.numbers.length;
+                    document.getElementById("menuScreen").classList.add("hidden");
+                    document.getElementById("flashScreen").style.display = "block";
+                    document.getElementById("schwerScreen").style.display = "none";
+                    await runCountdown();
+                    gameState.active = true;
+                    showFlashNumber();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // ── GESTURE LOOPS ─────────────────────────────────────────────────────
+        async function fastGestureLoop() {
+            let last4or5 = 0, cnt4or5 = 0;
+            while (true) {
+                try {
+                    const f = (await fetch(`${API}/api/fingers`).then(r => r.json())).fingers;
+
+                    // 4 / 5 finger fast detection
+                    if ((f === 4 || f === 5) && f === last4or5) {
+                        cnt4or5++;
+                        if (cnt4or5 === 3 && !actionLocked) {
+                            actionLocked = true;
+                            if (f === 5) {
+                                gameState.active = false;
+                                try { await fetch(`${API}/api/exit`); } catch (e) { }
+                                showMenu();
+                                document.getElementById("taskBox").style.display = "flex";
+                                document.getElementById("scoreDots").style.display = "flex";
+                            } else { // 4 = restart
+                                await restartCurrentGame();
+                            }
+                            setTimeout(() => { actionLocked = false; cnt4or5 = 0; }, 1500);
+                        }
+                    } else {
+                        if (f !== last4or5) cnt4or5 = (f === 4 || f === 5) ? 1 : 0;
+                    }
+                    last4or5 = f;
+                } catch (e) { }
+                await new Promise(r => setTimeout(r, 30));
+            }
+        }
+
+        async function normalGestureLoop() {
+            while (true) {
+                try {
+                    const g = (await fetch(`${API}/api/gesture`).then(r => r.json())).gesture;
+                    if (g > 0 && !actionLocked) {
+                        const schwerOpen = document.getElementById("schwerMenu").style.display === "block";
+
+                        if (schwerOpen) {
+                            // ── In Schwer submenu: 1=A, 2=B, 3=C, 5=back ──
+                            if (!gameState.active) {
+                                if (g === 1) { actionLocked = true; await startSchwerGame('A'); setTimeout(() => actionLocked = false, 2000); }
+                                else if (g === 2) { actionLocked = true; await startSchwerGame('B'); setTimeout(() => actionLocked = false, 2000); }
+                                else if (g === 3) { actionLocked = true; await startSchwerGame('C'); setTimeout(() => actionLocked = false, 2000); }
+                                else if (g === 5) { closeSchwerMenu(); }
+                            }
+                        } else if (!gameState.active) {
+                            // ── Main menu: 1=Leicht, 2=Mittel, 3=Schwer menu ──
+                            if (g === 1) { actionLocked = true; await startFlashGame(1); setTimeout(() => actionLocked = false, 2000); }
+                            else if (g === 2) { actionLocked = true; await startFlashGame(2); setTimeout(() => actionLocked = false, 2000); }
+                            else if (g === 3) { openSchwerMenu(); }
+                        }
+                    }
+
+                    const f = (await fetch(`${API}/api/fingers`).then(r => r.json())).fingers;
+                    updateFingerDisplay(f);
+                } catch (e) { }
+                await new Promise(r => setTimeout(r, 100));
+            }
+        }
+
+        async function init() {
+            try {
+                const d = await fetch(`${API}/api/status`).then(r => r.json());
+                updateFingerDisplay(d.fingers);
+                if (d.camera === "ready") document.getElementById("cameraStatus").textContent = "Bereit";
+            } catch (e) { }
+            fastGestureLoop();
+            normalGestureLoop();
+        }
+
+        window.addEventListener("DOMContentLoaded", init);
+
+        document.getElementById("flashInput")?.addEventListener("keypress", e => { if (e.key === "Enter") checkFlash(); });
+        document.getElementById("schwerInput")?.addEventListener("keypress", e => { if (e.key === "Enter") checkSchwer(); });
+    </script>
+</body>
+
+</html>
