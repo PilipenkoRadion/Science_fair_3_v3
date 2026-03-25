@@ -29,7 +29,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+# lock und min
 GESTURE_LOCK = 2.5
 MIN_CONFIDENCE = 0.55
 
